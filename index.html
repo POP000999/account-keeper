@@ -57,16 +57,30 @@ textarea{width:100%;height:170px;resize:vertical;border-color:var(--acc)}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--grn);color:#10101a;padding:8px 16px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:9}
 .toast.on{opacity:1}
 .note{color:var(--mut);font-size:11px;margin-top:12px;line-height:1.6}
-.ngrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ngrid{display:grid;grid-template-columns:1fr;gap:12px}
 @media(max-width:800px){.ngrid{grid-template-columns:1fr}}
-#nTx{height:460px;font-size:13px;line-height:1.6;border-color:var(--line)}
+#nTx{height:75vh;min-height:360px;font-size:13px;line-height:1.6;border-color:var(--line)}
 #nTx:focus{border-color:var(--acc)}
-#nPrev{max-height:460px;overflow:auto}
+#nPrev{display:none}
 .nc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .nt{color:var(--acc);font-weight:700;margin-bottom:6px;font-size:13px}
 .nr{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px}
 .nr span{color:var(--mut);width:34px;font-size:11px}
 .nr b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbar{display:flex;gap:4px;margin-bottom:8px;position:relative}
+.mn{position:relative}
+.mb{background:var(--panel);color:var(--tx);border:1px solid var(--line);padding:5px 16px;font-weight:400}
+.md{display:none;position:absolute;top:100%;left:0;margin-top:4px;z-index:4;min-width:270px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 24px #000a}
+.md.on{display:block}
+.mi{display:flex;justify-content:space-between;gap:24px;width:100%;background:transparent;color:var(--tx);font-weight:400;padding:6px 10px;text-align:left;border-radius:6px;white-space:pre}
+.mi:hover{background:var(--line)}
+.mi small{color:var(--mut)}
+.msep{height:1px;background:var(--line);margin:4px 0}
+.fbar{display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.fbar.on{display:flex}
+.fbar input[type=text]{width:170px;padding:6px 8px}
+.fbar button{padding:5px 10px;font-size:12px}
+.stat{color:var(--mut);font-size:12px;padding:6px 2px}
 </style>
 </head>
 <body>
@@ -117,7 +131,7 @@ textarea{width:100%;height:170px;resize:vertical;border-color:var(--acc)}
       <div class="ngrid">
         <textarea id="nTx" spellcheck="false" placeholder="เขียนแบบ Notepad ได้เลย
 
-(บรรทัดแรก = หัวข้อ, ต่อมา = ชื่อ, รหัส — เว้นบรรทัดว่างคั่นแต่ละบัญชี)"></textarea>
+วางหรือพิมพ์ข้อความได้เลย"></textarea>
         <div id="nPrev"></div>
       </div>
     </div>
@@ -363,7 +377,7 @@ function parts(l){const p={title:"",user:"",pass:"",extra:[]};
   else if(l.length===2){p.user=l[0];p.pass=l[1]}
   else p.title=l[0];
   return p}
-function renderPrev(){
+function renderPrev(){return;
   const n=nCur();if(!n)return;
   const bl=blocks(n.text);
   $("nPrev").innerHTML=bl.length?bl.map((l,i)=>{const p=parts(l);
@@ -673,8 +687,8 @@ function dlgLogin(){
       <label>ชื่อผู้ใช้</label><input id="sU" autocomplete="off" autocapitalize="off">
       <label>รหัสผ่าน (อย่างน้อย 8 ตัว)</label><input id="sP" type="password" autocomplete="off">
       <div id="sP2w" style="display:none"><label>ยืนยันรหัสผ่าน</label><input id="sP2" type="password" autocomplete="off"></div>
-      <label style="display:flex;gap:8px;align-items:center;letter-spacing:0"><input type="checkbox" id="sR" checked style="width:16px"> จดจำเครื่องนี้ (ไม่ต้องล็อกอินซ้ำ)</label><div style="margin-top:12px"><button class="sec" id="sCfg" style="font-size:12px;padding:5px 10px">⚙ ตั้งค่าเซิร์ฟเวอร์ (Supabase)</button></div>`,
-    init:()=>{$("sCfg").onclick=dlgCfg;$("sM").onchange=()=>{$("sP2w").style.display=$("sM").value==="new"?"block":"none"};$("sU").focus()},
+      <label style="display:flex;gap:8px;align-items:center;letter-spacing:0"><input type="checkbox" id="sR" checked style="width:16px"> จดจำเครื่องนี้ (ไม่ต้องล็อกอินซ้ำ)</label>`,
+    init:()=>{$("sM").onchange=()=>{$("sP2w").style.display=$("sM").value==="new"?"block":"none"};$("sU").focus()},
     onOk:()=>{
       const mode=$("sM").value,user=$("sU").value.trim().toLowerCase(),pw=$("sP").value,rem=$("sR").checked;
       if(user.length<3||pw.length<8){toast("ชื่อผู้ใช้ ≥ 3 ตัว และรหัสผ่าน ≥ 8 ตัว");return false}
@@ -683,7 +697,7 @@ function dlgLogin(){
       (async()=>{
         try{
           const db=await getDb();
-          if(!db){toast(dbWhy==="nocl"?"เปิดนอก claude.ai ซิงก์ไม่ได้ ให้ตั้งค่าเซิร์ฟเวอร์ (⚙) หรือเปิดจากลิงก์ claude.ai":"claude.ai ไม่ได้ให้สิทธิ์ที่เก็บข้อมูลหน้านี้ ลองล็อกอิน claude.ai แล้วรีเฟรช");return}
+          if(!db){toast(dbWhy==="nocl"?"เปิดนอก claude.ai ซิงก์ไม่ได้ ให้เปิดจากลิงก์ของเว็บนี้":"claude.ai ไม่ได้ให้สิทธิ์ที่เก็บข้อมูลหน้านี้ ลองล็อกอิน claude.ai แล้วรีเฟรช");return}
           const v=await openVault(await deriveBits(user,pw));
           v.user=user;sync=v;
           const meta=db.doc("vaults/"+v.vid),snap=await meta.get();
@@ -714,6 +728,144 @@ function dlgLogout(){
     }});
 }
 $("bSync").onclick=()=>{sync?dlgLogout():dlgLogin()};
+/* notepad-style Edit / View menus for notes */
+const ED_KEY="acc_keeper_ed";
+const NL="\n";
+const ed=Object.assign({wrap:true,stat:true,zoom:100,size:13,font:"JetBrains Mono, ui-monospace, Menlo, Consolas, monospace"},(()=>{try{return JSON.parse(localStorage.getItem(ED_KEY)||"{}")}catch(e){return {}}})());
+const edSave=()=>{try{localStorage.setItem(ED_KEY,JSON.stringify(ed))}catch(e){}};
+const nTx=$("nTx");
+const mbar=document.createElement("div");mbar.className="mbar";
+mbar.innerHTML='<div class="mn"><button class="mb" data-m="E">Edit</button><div class="md" id="mdE"></div></div><div class="mn"><button class="mb" data-m="V">View</button><div class="md" id="mdV"></div></div>';
+const fbar=document.createElement("div");fbar.className="fbar";
+fbar.innerHTML='<input type="text" id="fQ" placeholder="ค้นหา (Enter / F3)"><input type="text" id="fR" placeholder="แทนที่ด้วย"><label style="display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mut)"><input type="checkbox" id="fC" style="width:15px;height:15px"> Aa</label><button class="sec" data-f="p">◀</button><button class="sec" data-f="n">▶</button><button class="sec" data-f="r">แทนที่</button><button class="sec" data-f="a">แทนที่ทั้งหมด</button><button class="sec" data-f="x">✕</button>';
+const stat=document.createElement("div");stat.className="stat";
+const grid=nTx.parentNode;
+grid.insertAdjacentElement("beforebegin",mbar);
+grid.insertAdjacentElement("beforebegin",fbar);
+grid.insertAdjacentElement("afterend",stat);
+
+const ex=(c,v)=>{nTx.focus();document.execCommand(c,false,v)};
+const selTxt=()=>nTx.value.slice(nTx.selectionStart,nTx.selectionEnd);
+let lastSig="";
+function updStat(force){
+  if(!ed.stat||$("noteView").style.display==="none")return;
+  const v=nTx.value,pos=nTx.selectionStart,sig=v.length+":"+pos+":"+ed.zoom;
+  if(!force&&sig===lastSig)return;
+  lastSig=sig;
+  const b=v.slice(0,pos);
+  stat.textContent="Ln "+b.split(NL).length+", Col "+(pos-b.lastIndexOf(NL))+"   |   "+v.length.toLocaleString()+" ตัวอักษร   |   "+ed.zoom+"%";
+}
+function applyEd(){
+  nTx.style.fontFamily=ed.font;
+  nTx.style.fontSize=(ed.size*ed.zoom/100)+"px";
+  nTx.setAttribute("wrap",ed.wrap?"soft":"off");
+  nTx.style.whiteSpace=ed.wrap?"pre-wrap":"pre";
+  nTx.style.overflowX=ed.wrap?"hidden":"auto";
+  stat.style.display=ed.stat?"block":"none";
+  updStat(true);
+}
+function zoom(d){ed.zoom=d===0?100:Math.min(500,Math.max(25,ed.zoom+d));edSave();applyEd()}
+function reveal(){
+  const v=nTx.value,ln=v.slice(0,nTx.selectionStart).split(NL).length,tot=v.split(NL).length;
+  nTx.scrollTop=Math.max(0,ln/tot*nTx.scrollHeight-nTx.clientHeight/2);
+}
+function showFind(){
+  fbar.classList.add("on");
+  const q=selTxt();if(q&&q.indexOf(NL)<0)$("fQ").value=q;
+  $("fQ").focus();$("fQ").select();
+}
+function find(dir){
+  const q=$("fQ").value;if(!q){showFind();return false}
+  const t=nTx.value,cs=$("fC").checked,H=cs?t:t.toLowerCase(),N=cs?q:q.toLowerCase();
+  let i=dir>0?H.indexOf(N,nTx.selectionEnd):(nTx.selectionStart>0?H.lastIndexOf(N,nTx.selectionStart-1):-1);
+  if(i<0)i=dir>0?H.indexOf(N):H.lastIndexOf(N);
+  if(i<0){toast("ไม่พบข้อความ");return false}
+  nTx.focus();nTx.setSelectionRange(i,i+q.length);reveal();updStat(true);return true;
+}
+function replaceOne(){
+  const q=$("fQ").value;if(!q)return;
+  const cs=$("fC").checked,sl=selTxt();
+  if(sl&&(cs?sl===q:sl.toLowerCase()===q.toLowerCase()))ex("insertText",$("fR").value);
+  find(1);
+}
+function replaceAll(){
+  const q=$("fQ").value,r=$("fR").value;if(!q)return;
+  const cs=$("fC").checked,t=nTx.value,H=cs?t:t.toLowerCase(),N=cs?q:q.toLowerCase();
+  let out="",i=0,n=0;
+  for(;;){const j=H.indexOf(N,i);if(j<0){out+=t.slice(i);break}out+=t.slice(i,j)+r;i=j+q.length;n++}
+  if(!n){toast("ไม่พบข้อความ");return}
+  nTx.focus();nTx.select();document.execCommand("insertText",false,out);
+  toast("แทนที่ "+n+" แห่ง");
+}
+function goTo(){
+  dlg({title:"Go to",ok:"ไป",body:'<label>หมายเลขบรรทัด</label><input id="gL" type="number" min="1">',init:()=>$("gL").focus(),
+    onOk:()=>{
+      const n=parseInt($("gL").value,10),L=nTx.value.split(NL);
+      if(!n||n<1||n>L.length){toast("โน้ตนี้มี "+L.length+" บรรทัด");return false}
+      let i=0;for(let k=0;k<n-1;k++)i+=L[k].length+1;
+      nTx.focus();nTx.setSelectionRange(i,i);reveal();updStat(true);
+    }});
+}
+function timeDate(){const d=new Date();ex("insertText",d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+" "+d.toLocaleDateString())}
+function fontDlg(){
+  const fs=[["ค่าเริ่มต้น (monospace)","JetBrains Mono, ui-monospace, Menlo, Consolas, monospace"],["Consolas","Consolas, monospace"],["Courier New","'Courier New', monospace"],["Arial","Arial, sans-serif"],["Tahoma","Tahoma, sans-serif"],["Georgia","Georgia, serif"]];
+  dlg({title:"Font",ok:"ตกลง",
+    body:'<label>ฟอนต์</label><select id="fnF">'+fs.map(f=>'<option value="'+esc(f[1])+'"'+(f[1]===ed.font?" selected":"")+'>'+f[0]+'</option>').join("")+'</select><label>ขนาด (px)</label><input id="fnS" type="number" min="8" max="48" value="'+ed.size+'">',
+    onOk:()=>{ed.font=$("fnF").value;ed.size=Math.min(48,Math.max(8,parseInt($("fnS").value,10)||13));edSave();applyEd()}});
+}
+const MENUS={
+  E:()=>[
+    ["Undo","Ctrl+Z",()=>ex("undo")],0,
+    ["Cut","Ctrl+X",()=>{const t=selTxt();if(t){copy(t);ex("delete")}}],
+    ["Copy","Ctrl+C",()=>{const t=selTxt();if(t)copy(t)}],
+    ["Paste","Ctrl+V",()=>{navigator.clipboard.readText().then(t=>ex("insertText",t)).catch(()=>toast("กด Ctrl+V แทน"))}],
+    ["Delete","Del",()=>ex(nTx.selectionStart!==nTx.selectionEnd?"delete":"forwardDelete")],0,
+    ["Find","Ctrl+F",showFind],["Find next","F3",()=>find(1)],["Find previous","Shift+F3",()=>find(-1)],["Replace","Ctrl+H",showFind],0,
+    ["Go to","Ctrl+G",goTo],0,
+    ["Select all","Ctrl+A",()=>{nTx.focus();nTx.select()}],["Time/Date","F5",timeDate],0,
+    ["Font","",fontDlg]],
+  V:()=>[
+    ["Zoom in","Ctrl++",()=>zoom(10)],["Zoom out","Ctrl+-",()=>zoom(-10)],["Restore default zoom","Ctrl+0",()=>zoom(0)],0,
+    [(ed.stat?"✓ ":"   ")+"Status bar","",()=>{ed.stat=!ed.stat;edSave();applyEd()}],
+    [(ed.wrap?"✓ ":"   ")+"Word wrap","",()=>{ed.wrap=!ed.wrap;edSave();applyEd()}]]
+};
+const closeMenus=()=>mbar.querySelectorAll(".md").forEach(m=>m.classList.remove("on"));
+function openMenu(k){
+  const box=$("md"+k),was=box.classList.contains("on");
+  closeMenus();if(was)return;
+  const items=MENUS[k]();box._it=items;
+  box.innerHTML=items.map((it,i)=>it?'<button class="mi" data-i="'+i+'"><span>'+it[0]+'</span><small>'+it[1]+'</small></button>':'<div class="msep"></div>').join("");
+  box.classList.add("on");
+}
+mbar.addEventListener("mousedown",e=>e.preventDefault());
+mbar.addEventListener("click",e=>{
+  const mb=e.target.closest(".mb");if(mb){openMenu(mb.dataset.m);return}
+  const mi=e.target.closest(".mi");
+  if(mi){const it=mi.parentNode._it[+mi.dataset.i];closeMenus();it[2]()}
+});
+document.addEventListener("click",e=>{if(!mbar.contains(e.target))closeMenus()});
+fbar.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const a=b.dataset.f;
+  if(a==="n")find(1);else if(a==="p")find(-1);else if(a==="r")replaceOne();else if(a==="a")replaceAll();else if(a==="x")fbar.classList.remove("on");
+});
+$("fQ").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();find(e.shiftKey?-1:1)}
+  else if(e.key==="Escape")fbar.classList.remove("on");
+});
+nTx.addEventListener("keydown",e=>{
+  const c=e.ctrlKey||e.metaKey,k=e.key;
+  if(c&&(k==="f"||k==="F"||k==="h"||k==="H")){e.preventDefault();showFind()}
+  else if(c&&(k==="g"||k==="G")){e.preventDefault();goTo()}
+  else if(k==="F3"){e.preventDefault();find(e.shiftKey?-1:1)}
+  else if(k==="F5"){e.preventDefault();timeDate()}
+  else if(c&&(k==="="||k==="+")){e.preventDefault();zoom(10)}
+  else if(c&&k==="-"){e.preventDefault();zoom(-10)}
+  else if(c&&k==="0"){e.preventDefault();zoom(0)}
+});
+["input","keyup","mouseup","select","focus"].forEach(ev=>nTx.addEventListener(ev,()=>updStat()));
+setInterval(()=>updStat(),700);
+applyEd();
 $("mA").onclick=()=>mode("a");
 $("mN").onclick=()=>mode("n");
 render();
